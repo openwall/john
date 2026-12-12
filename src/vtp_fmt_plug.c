@@ -122,10 +122,9 @@ static int valid(char *ciphertext, struct fmt_main *self)
 
 	if ((p = strtokm(p, "$")) == NULL) /* version */
 		goto err;
-	if (!isdec(p))
-		goto err;
-	res = atoi(p);
-	if (res != 1  && res != 2)  // VTP version 3 support is pending
+	/* Exactly "1" or "2": no leading zeros or signs, get_salt() parses
+	   the version as a single character */
+	if (strcmp(p, "1") && strcmp(p, "2"))  // VTP version 3 support is pending
 		goto err; // FIXME: fprintf(stderr, ... for version 3?
 	if ((p = strtokm(NULL, "$")) == NULL)  /* vlans len */
 		goto err;
