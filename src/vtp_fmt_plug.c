@@ -184,6 +184,8 @@ static void *get_salt(char *ciphertext)
 	cs.version = atoi(p);
 	q = p + 2;
 	cs.vlans_data_length = atoi(q);
+	if (cs.vlans_data_length < 0 || cs.vlans_data_length > sizeof(cs.vlans_data))
+		cs.vlans_data_length = 0;  // defence in depth, valid() already limits it
 	q = strchr(q, '$') + 1;  // at vlans_data
 
 	for (i = 0; i < cs.vlans_data_length; i++)
@@ -192,6 +194,8 @@ static void *get_salt(char *ciphertext)
 
 	q = strchr(q, '$') + 1;  // at salt_length
 	cs.salt_length = atoi(q);
+	if (cs.salt_length < 0 || cs.salt_length > 72 + sizeof(cs.trailer_data))
+		cs.salt_length = 0;  // defence in depth, valid() already limits it
 	q = strchr(q, '$') + 1;  // at salt
 	for (i = 0; i < cs.salt_length; i++)
 		cs.salt[i] = (atoi16[ARCH_INDEX(q[2 * i])] << 4) |
