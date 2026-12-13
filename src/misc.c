@@ -35,7 +35,6 @@
 #include "options.h"
 
 #include "john_mpi.h"
-#include "memory.h"
 
 void real_error(const char *file, int line)
 {

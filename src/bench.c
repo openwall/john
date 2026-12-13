@@ -47,7 +47,6 @@
 #include "bench.h"
 #include "john.h"
 #include "unicode.h"
-#include "config.h"
 #include "gpu_common.h"
 #include "opencl_common.h"
 #include "mask.h"
