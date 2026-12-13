@@ -34,7 +34,7 @@ def extract_ticket(data):
     elif data[:2] == b'6d':
         # honestly, i completely forgot. I think this is from a pcap -Tim
         #enctickets.append(((decoder.decode(ticket.decode('hex'))[0][4][3][2]).asOctets(), i, f))
-        return (decoder.decode(ticket.decode('hex'))[0][4][3][2]).asOctets()
+        return (decoder.decode(bytes.fromhex(data.decode('ascii')))[0][4][3][2]).asOctets()
 
 if __name__ == '__main__':
     import argparse
