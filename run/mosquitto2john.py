@@ -87,7 +87,7 @@ def extract_hash(line, hmac_list, sha512_list, regex, hashcat):
     # Maybe there's a bad match some how?
     else:
         stderr.write("Error parsing hash - bad format:\n{}".format(
-                hash_string))
+                hash_data))
 
 
 def process_file(hashfile, hashcat):

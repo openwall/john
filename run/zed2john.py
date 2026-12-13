@@ -40,9 +40,9 @@ if not PY3:
     reload(sys)
     sys.setdefaultencoding("utf8")
 
-def parse_item(data, item, x):
+def parse_item(data, item, x, filename):
     i = x
-    while data[i:i+len(item)] != item:
+    while i < len(data) and data[i:i+len(item)] != item:
         i += 1
 
     if i == len(data):
@@ -67,14 +67,14 @@ def parse_users(data):
 
     return users, names
 
-def parse(data, x):
-    pba_chk = parse_item(data, PBA_CHK, x)
+def parse(data, x, filename):
+    pba_chk = parse_item(data, PBA_CHK, x, filename)
     pba_chk = binascii.hexlify(pba_chk).decode("ascii")
-    hash_func = parse_item(data, HASH_FUNC, x)
+    hash_func = parse_item(data, HASH_FUNC, x, filename)
     hash_func = binascii.hexlify(hash_func).decode("ascii")
-    pba_iter = parse_item(data, PBA_ITER, x)
+    pba_iter = parse_item(data, PBA_ITER, x, filename)
     pba_iter = binascii.hexlify(pba_iter).decode("ascii")
-    pba_salt = parse_item(data, PBA_SALT, x)
+    pba_salt = parse_item(data, PBA_SALT, x, filename)
     pba_salt = binascii.hexlify(pba_salt).decode("ascii")
     return hash_func, pba_chk, pba_iter, pba_salt
 
@@ -121,7 +121,7 @@ def parse_decode_global_properties(filename):
     i = 0
     for x in users:
         hash_func = pba_chk = pba_iter = pba_salt = 0
-        (hash_func, pba_chk, pba_iter, pba_salt) = parse(plaintext, x)
+        (hash_func, pba_chk, pba_iter, pba_salt) = parse(plaintext, x, filename)
         #if int(hash_func,16) == 22: # sha256 256bits
         #    key_size = '256'
         #elif int(hash_func,16) == 21: # sha1 64bits

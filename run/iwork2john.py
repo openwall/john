@@ -122,7 +122,8 @@ def process_file(filename):
 
         if version != 2 or fmt != 1:
             sys.stderr.write(
-                "[%s] unsupported version (%d) or format (%d)\n" % (version, fmt))
+                "[%s] unsupported version (%d) or format (%d)\n" %
+                (os.path.basename(filename), version, fmt))
             return
 
         hdatablob = hexlify(datablob)[0:len(datablob) * 2].decode("ascii")

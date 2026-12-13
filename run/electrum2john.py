@@ -122,7 +122,7 @@ def process_file(filename, options):
                 sys.stderr.write("%s: Unknown seed_version value '%d' found!\n" % (bname, seed_version))
                 return
         except:
-            sys.stderr.write("%s: Problem in parsing seed value!\n" % (bname, seed_version))
+            sys.stderr.write("%s: Problem in parsing seed value!\n" % bname)
             return
 
     # not version 1 wallet
