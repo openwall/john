@@ -60,7 +60,7 @@ REGEX_SPACES_ONE_OR_MORE = '[ \t\n\r]+'
 
 # Search for all function definitions
 funtions = re.findall(
-    f"extern CL_API_ENTRY (CL_API_PREFIX__VERSION_[1-9]_[0-9]_DEPRECATED )?({REGEX_C_ID}[ \*]*) CL_API_CALL{REGEX_SPACES_ONE_OR_MORE}({REGEX_C_ID})\(([_a-zA-Z0-9, \t\r\n\*\(\)]*)\) CL_API_SUFFIX__VERSION_([0-9_]+)(_DEPRECATED)?;",
+    rf"extern CL_API_ENTRY (CL_API_PREFIX__VERSION_[1-9]_[0-9]_DEPRECATED )?({REGEX_C_ID}[ \*]*) CL_API_CALL{REGEX_SPACES_ONE_OR_MORE}({REGEX_C_ID})\(([_a-zA-Z0-9, \t\r\n\*\(\)]*)\) CL_API_SUFFIX__VERSION_([0-9_]+)(_DEPRECATED)?;",
     header_text)
 
 # Handle this special case
@@ -105,9 +105,9 @@ for x in funtions:
         dynamic_loader.write(f'return ptr_{function_name}(') # Function call through pointer
 
         # Manage params
-        function_params = "".join(re.split('\(CL_CALLBACK *', function_params))
-        function_params = "".join(re.split('\)\([_a-zA-Z0-9 \*,]+\)', function_params))
-        param_names = re.findall(f'(const )?(unsigned )?{REGEX_C_ID}[ \*]+({REGEX_C_ID})', function_params)
+        function_params = "".join(re.split(r'\(CL_CALLBACK *', function_params))
+        function_params = "".join(re.split(r'\)\([_a-zA-Z0-9 \*,]+\)', function_params))
+        param_names = re.findall(rf'(const )?(unsigned )?{REGEX_C_ID}[ \*]+({REGEX_C_ID})', function_params)
         for i in range(len(param_names)):
             dynamic_loader.write(f'{", " if i > 0 else ""}{param_names[i][2]}')
 
