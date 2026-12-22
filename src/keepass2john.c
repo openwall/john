@@ -643,8 +643,8 @@ static void process_database(char* encryptedDatabase)
 					fprintf(stderr, "\tKeyName %s\t", keyName);
 #endif
 					if (pos + 4 > end) { MEM_FREE(keyName); goto bailout; }
-				uint32_t v = (uint32_t)BytesToInt(pos, 4); pos += 4;
-				if (v > (uint32_t)(end - pos)) { MEM_FREE(keyName); goto bailout; }
+					uint32_t v = (uint32_t)BytesToInt(pos, 4); pos += 4;
+					if (v > (uint32_t)(end - pos)) { MEM_FREE(keyName); goto bailout; }
 
 					switch (type)
 					{
