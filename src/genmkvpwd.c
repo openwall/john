@@ -26,7 +26,7 @@
 // nbparts with those before checking either bound, reading whatever memory the resulting
 // offset happened to land on. This gives every caller the same domain nb_parts() has.
 
-static uint64_t get_nbparts(unsigned char c, unsigned int len, unsigned int level)
+static inline uint64_t get_nbparts(unsigned char c, unsigned int len, unsigned int level)
 {
 	if (level > gmax_level)
 		return 0;
