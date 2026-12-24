@@ -254,9 +254,13 @@ int main(int argc, char * * argv)
 	// This has to happen before either enumeration branch below, and not only in the plain
 	// path after them: max_lvl sizes every nbparts allocation they make too, and an
 	// unclamped value here is what let one of them try to allocate gigabytes.
-	if (max_lvl>MAX_MKV_LVL) {
-		fprintf(stderr, "Warning: Level = %d is too large (max = %d)\n", max_lvl, MAX_MKV_LVL);
+	if (max_lvl > MAX_MKV_LVL) {
+		fprintf(stderr, "Warning: max_lvl = %u is too large (max = %u)\n", max_lvl, MAX_MKV_LVL);
 		max_lvl = MAX_MKV_LVL;
+	}
+	if (max_len > MAX_MKV_LEN) {
+		fprintf(stderr, "Warning: max_len = %u is too large (max = %u)\n", max_len, MAX_MKV_LEN);
+		max_len = MAX_MKV_LEN;
 	}
 
 	init_probatables(argv[1]);
