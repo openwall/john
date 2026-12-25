@@ -41,23 +41,35 @@ static void show_pwd_rnbs(struct s_pwd * pwd)
 	unsigned int k;
 	unsigned long lvl;
 
+	if (pwd->len >= gmax_len)
+		return;
+
 	k=0;
 	i = get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
 	pwd->len++;
 	lvl = pwd->level;
 	pwd->password[pwd->len] = 0;
-	while(i>1)
+	while (i > 1 && k < 256)
 	{
-		pwd->password[pwd->len-1] = charsorted[ pwd->password[pwd->len-2]*256 + k ];
-		pwd->level = lvl + proba2[ pwd->password[pwd->len-2]*256 + pwd->password[pwd->len-1] ];
-		i -= get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
-		if (pwd->len<=gmax_len)
+		unsigned char nextchar = charsorted[ pwd->password[pwd->len-2]*256 + k ];
+		unsigned long next_lvl = lvl + proba2[ pwd->password[pwd->len-2]*256 + nextchar ];
+		uint64_t child_parts;
+
+		k++;
+		if (nextchar == 0)
+			continue;
+		child_parts = get_nbparts(nextchar, pwd->len, next_lvl);
+		if (child_parts == 0)
+			continue;
+		pwd->password[pwd->len-1] = nextchar;
+		pwd->level = next_lvl;
+		i -= child_parts;
+		if (pwd->len < gmax_len)
 		{
 			show_pwd_rnbs(pwd);
 		}
 		printf("%s\n", pwd->password);
 		gidx++;
-		k++;
 		if (gidx>gend)
 			return;
 	}
@@ -73,38 +85,54 @@ static void show_pwd_r(struct s_pwd * pwd, unsigned int bs)
 	unsigned long lvl;
 	unsigned char curchar;
 
+	if (pwd->len >= gmax_len)
+		return;
+
 	k=0;
 	i = get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
 	pwd->len++;
 	lvl = pwd->level;
 	if (bs)
 	{
-		while( (curchar=charsorted[ pwd->password[pwd->len-2]*256 + k ]) != pwd->password[pwd->len-1] )
+		if (pwd->password[pwd->len-1] != 0)
 		{
-			i -= get_nbparts(curchar, pwd->len, pwd->level + proba2[ pwd->password[pwd->len-2]*256 + curchar ]);
+			while (k < 256 && (curchar=charsorted[ pwd->password[pwd->len-2]*256 + k ]) != pwd->password[pwd->len-1])
+			{
+				if (curchar != 0)
+					i -= get_nbparts(curchar, pwd->len, pwd->level + proba2[ pwd->password[pwd->len-2]*256 + curchar ]);
+				k++;
+			}
+			pwd->level += proba2[ pwd->password[pwd->len-2]*256 + pwd->password[pwd->len-1] ];
+			if (pwd->len < gmax_len && pwd->password[pwd->len] != 0)
+				show_pwd_r(pwd, 1);
+			i -= get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
+			printf("%s\n", pwd->password);
+			gidx++;
 			k++;
 		}
-		pwd->level += proba2[ pwd->password[pwd->len-2]*256 + pwd->password[pwd->len-1] ];
-		if (pwd->password[pwd->len]!=0)
-			show_pwd_r(pwd, 1);
-		i -= get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
-		printf("%s\n", pwd->password);
-		gidx++;
-		k++;
 	}
 	pwd->password[pwd->len] = 0;
-	while(i>1)
+	while (i > 1 && k < 256)
 	{
-		pwd->password[pwd->len-1] = charsorted[ pwd->password[pwd->len-2]*256 + k ];
-		pwd->level = lvl + proba2[ pwd->password[pwd->len-2]*256 + pwd->password[pwd->len-1] ];
-		i -= get_nbparts(pwd->password[pwd->len-1], pwd->len, pwd->level);
-		if (pwd->len<=gmax_len)
+		unsigned char nextchar = charsorted[ pwd->password[pwd->len-2]*256 + k ];
+		unsigned long next_lvl = lvl + proba2[ pwd->password[pwd->len-2]*256 + nextchar ];
+		uint64_t child_parts;
+
+		k++;
+		if (nextchar == 0)
+			continue;
+		child_parts = get_nbparts(nextchar, pwd->len, next_lvl);
+		if (child_parts == 0)
+			continue;
+		pwd->password[pwd->len-1] = nextchar;
+		pwd->level = next_lvl;
+		i -= child_parts;
+		if (pwd->len < gmax_len)
 		{
 			show_pwd_r(pwd, 0);
 		}
 		printf("%s\n", pwd->password);
 		gidx++;
-		k++;
 		if (gidx>gend)
 			return;
 	}
@@ -119,6 +147,7 @@ static void show_pwd(uint64_t start, uint64_t end, unsigned int max_level, unsig
 	unsigned int i;
 	unsigned int bs;
 
+	memset(&pwd, 0, sizeof(pwd));
 	gmax_level = max_level;
 	gmax_len = max_len;
 	gend = end;
@@ -142,18 +171,25 @@ static void show_pwd(uint64_t start, uint64_t end, unsigned int max_level, unsig
 			return;
 		}
 
-		while(charsorted[i] != pwd.password[0])
+		while (i < 256 && charsorted[i] != pwd.password[0])
 			i++;
+		if (i == 256)
+			return;
 		pwd.len = 1;
 		pwd.level = proba1[pwd.password[0]];
 		show_pwd_r(&pwd, 1);
 		printf("%s\n", pwd.password);
 		i++;
 	}
-	while(proba1[charsorted[i]]<=max_level)
+	while (i < 256 && proba1[charsorted[i]] <= max_level)
 	{
 		if (gidx>gend)
 			return;
+		if (charsorted[i] == 0)
+		{
+			i++;
+			continue;
+		}
 		pwd.len = 1;
 		pwd.password[0] = charsorted[i];
 		pwd.level = proba1[pwd.password[0]];
