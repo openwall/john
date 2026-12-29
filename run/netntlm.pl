@@ -56,8 +56,11 @@ sub showUsage {
 {
   if ( !defined($opt{'file'}) ) { &showUsage; }
 
+  my $file = $opt{'file'};
+  $file = "./$file" if $file =~ /^-/;
+
   # Parse accounts to audit
-  open(HAND, $opt{'file'}) || die("Failed to open response file: $opt{'file'} -- $!");
+  open(HAND, "<", $opt{'file'}) || die("Failed to open response file: $opt{'file'} -- $!");
   @{ $data{'pairs'} } = <HAND>;
   close(HAND);
 
@@ -65,7 +68,7 @@ sub showUsage {
   print STDERR "\n\n";
   print STDERR "###########################################################################################\n";
 
-  open (HAND, "$JOHN -format:netlm -show $opt{'file'} |") || die("Failed to execute john: $!");
+  open (HAND, "-|", $JOHN, "-format:netlm", "-show", $file) || die("Failed to execute john: $!");
   print STDERR "The following LM responses have been previously cracked:\n";
   while(<HAND>) {
     next if ( /\d+ password hashes cracked, \d+ left/ );
@@ -76,7 +79,7 @@ sub showUsage {
   close(HAND);
 
   print STDERR "\nThe following NTLM responses have been previously cracked:\n";
-  open (HAND, "$JOHN -format:netntlm -show $opt{'file'} |") || die("Failed to execute john: $!");
+  open (HAND, "-|", $JOHN, "-format:netntlm", "-show", $file) || die("Failed to execute john: $!");
   while(<HAND>) {
     next if ( /\d+ password hashes cracked, \d+ left/ );
     last if /^$/;
@@ -108,7 +111,7 @@ sub showUsage {
     print HAND "$lmpass";
     close(HAND);
 
-    open (HAND, "$JOHN -format:netntlm -config:$tmpconf -wordlist:$tmpdict -rules -user:\"$account\" -session:$tmpsession $opt{'file'} |") || die("Failed to execute john: $!");
+    open (HAND, "-|", $JOHN, "-format:netntlm", "-config:$tmpconf", "-wordlist:$tmpdict", "-rules", "-user:$account", "-session:$tmpsession", $file) || die("Failed to execute john: $!");
     while(<HAND>) { print; }
     close(HAND);
 
@@ -143,7 +146,7 @@ sub showUsage {
     print HAND $opt{'seed'};
     close(HAND);
 
-    open (HAND, "$JOHN -format:netntlm -config:$tmpconf -wordlist:$tmpdict -rules -session:$tmpsession $opt{'file'} |") || die("Failed to execute john: $!");
+    open (HAND, "-|", $JOHN, "-format:netntlm", "-config:$tmpconf", "-wordlist:$tmpdict", "-rules", "-session:$tmpsession", $file) || die("Failed to execute john: $!");
     while(<HAND>) {
       print;
       next if (/^guesses: .*time: / || (/^Loaded .* password hash /) || (/^No password hashes loaded/));
@@ -178,7 +181,7 @@ sub showUsage {
     print STDERR " without feeding a seed password\n";
     print STDERR"\n\n";
 
-    system("$JOHN -format:netlm -config:$tmpconf -external:HalfLM -incremental:LM -session:$tmpsession $tmppasswd");
+    system($JOHN, "-format:netlm", "-config:$tmpconf", "-external:HalfLM", "-incremental:LM", "-session:$tmpsession", $tmppasswd);
     #exec("$JOHN -format:netlm -config:$tmpconf -external:HalfLM -incremental:LM -session:$tmpsession $tmppasswd");
 
     unlink $tmppasswd || warn("Failed to unlink $tmppasswd -- $!");
